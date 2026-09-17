@@ -99,7 +99,9 @@ async def analyze(file: UploadFile = File(...)) -> dict:
     image_id = hashlib.sha256(blob).hexdigest()[:12]
     processed = preprocessor.preprocess(image)
     
-    detections = get_demo_detections(processed, image_id)
+    # YOLO was trained on raw color images; passing the heavily filtered grayscale
+    # image from the preprocessor destroys the features it learned.
+    detections = get_demo_detections(image, image_id)
     for d in detections:
         d.update({"preprocessing": preprocessor.describe(), "processed_shape": list(processed.shape[:2])})
         DETECTIONS[d["detection_id"]] = d

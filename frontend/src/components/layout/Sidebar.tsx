@@ -1,5 +1,5 @@
 import React from 'react';
-import { Target, Activity, Map as MapIcon, FileText, Settings, Database } from 'lucide-react';
+import { Target, Activity, FileText, Settings, Database } from 'lucide-react';
 
 interface SidebarProps {
   currentView: string;
@@ -10,7 +10,6 @@ const navItems = [
   { id: 'mission', label: 'Home', icon: Target },
   { id: 'analyze', label: 'Analyze', icon: Activity },
   { id: 'detections', label: 'Detections', icon: Database },
-  { id: 'map', label: 'Survey Map', icon: MapIcon },
   { id: 'reports', label: 'Reports', icon: FileText },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
