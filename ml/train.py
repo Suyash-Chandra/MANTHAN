@@ -1,4 +1,4 @@
-"""Reproducible training entry points for the datasets currently in SONARIS.
+"""Reproducible training entry points for the datasets currently in MANTHAN.
 
 The tasks deliberately remain separate: Marine-PULSE is image classification,
 while AI4Shipwrecks is binary semantic segmentation.  A gated Ghost Pot source

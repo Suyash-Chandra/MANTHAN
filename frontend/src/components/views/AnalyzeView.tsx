@@ -192,7 +192,10 @@ export function AnalyzeView({ api, onDetection, onReview }: Props) {
             </div>}
           </div>
           <h3>{detection.class_name}</h3>
-          <div className="demo-callout">{detection.inference_mode === 'YOLOv8_AI' ? <>YOLOv8 AI DETECTION<br/><small>Neural network inference</small></> : <>SYNTHETIC DEMO CANDIDATE<br/><small>Contour-based heuristic inference</small></>}</div>
+          <div className="demo-callout">{detection.inference_mode === 'YOLOv8_AI' ? <>YOLOv8 AI DETECTION<br/><small>Neural network inference</small></>
+            : detection.inference_mode === 'ONNX_AI' ? <>YOLO12 AI DETECTION<br/><small>Neural network inference (ONNX)</small></>
+            : detection.inference_mode === 'BLANK_SCAN' || detection.inference_mode === 'CLEAN_SCAN' ? <>CLEAN SCAN<br/><small>No anomaly found in this image</small></>
+            : <>SYNTHETIC DEMO CANDIDATE<br/><small>Contour-based heuristic inference</small></>}</div>
           <dl>
             <div><dt>Status</dt><dd style={{ color: detection.status === 'CONFIRMED' ? 'var(--accent-cyan)' : detection.status === 'REJECTED' ? 'var(--accent-orange)' : 'var(--text)' }}>{detection.status}</dd></div>
             <div><dt>Confidence</dt><dd>{detection.confidence ? (detection.confidence >= 0.65 ? 'HIGH' : 'GOOD') : 'Unavailable'}</dd></div>

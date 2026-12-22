@@ -1,5 +1,7 @@
 # Architecture
 
-`frontend/` is the React inspection workstation. `backend/` validates uploads, exposes the local API and exports reports. `ml/` owns preprocessing and inference contracts. A future SQLite repository replaces the in-memory MVP store.
+`frontend/` is the React inspection workstation. `backend/` validates uploads, exposes the local API and exports reports. `ml/` owns preprocessing, inference and training. Detections are held in memory for the session; a persistent store is future work.
 
-Analysis: validated image → OpenCV decode → grayscale/median/CLAHE preprocessing → detector → review → report. The present detector returns one deterministic synthetic candidate and declares `DEMO_SYNTHETIC` on every response.
+Analysis: validated upload → OpenCV decode → normalise to 8-bit BGR → YOLO / ONNX models (or OpenCV heuristic fallback) → cross-model NMS → simulated geolocation → human review → JSON / CSV report.
+
+Each detection carries `inference_mode` (`YOLOv8_AI`, `ONNX_AI`, `DEMO_ENHANCED`, `CLEAN_SCAN` or `BLANK_SCAN`), so the UI and reports always show where a result came from.

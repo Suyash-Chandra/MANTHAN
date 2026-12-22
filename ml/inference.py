@@ -36,6 +36,23 @@ def _find_all_weights() -> list[Path]:
     return valid
 
 
+def _to_bgr8(image: np.ndarray) -> np.ndarray:
+    """Normalise any decoded image to 8-bit, 3-channel BGR.
+
+    Side-scan sonar exports are often 16-bit or single-channel TIFFs, but
+    Canny, CLAHE, cvtColor(BGR2RGB) and the YOLO/ONNX models all expect
+    8-bit BGR. Without this, a 16-bit TIFF crashed the whole request."""
+    if image.dtype != np.uint8:
+        image = cv2.normalize(image, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+    if image.ndim == 2:
+        return cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)
+    if image.shape[2] == 4:
+        return cv2.cvtColor(image, cv2.COLOR_BGRA2BGR)
+    if image.shape[2] == 1:
+        return cv2.cvtColor(image[:, :, 0], cv2.COLOR_GRAY2BGR)
+    return image
+
+
 def _is_blank_image(gray: np.ndarray) -> bool:
     """Return True if the image is essentially blank/featureless.
     Checks mean brightness, standard deviation, and edge density."""
@@ -143,9 +160,15 @@ class SonarDetector:
     # ------------------------------------------------------------------ #
     #  Main entry point                                                    #
     # ------------------------------------------------------------------ #
+    @property
+    def models_loaded(self) -> int:
+        return len(self.yolo_models) + len(self.onnx_models)
+
     def predict(self, image: np.ndarray, image_identity: str) -> list[dict[str, Any]]:
+        image = _to_bgr8(image)
+
         # --- BLANK IMAGE GUARD ---
-        gray_check = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if len(image.shape) == 3 else image.copy()
+        gray_check = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         if _is_blank_image(gray_check):
             return [{
                 "detection_id": f"SCAN-{image_identity[:6]}",
@@ -164,10 +187,13 @@ class SonarDetector:
             }]
 
         detections: list[dict[str, Any]] = []
+        # Shared by the YOLO and ONNX passes. It used to be set only inside the
+        # YOLO branch, so with no YOLO models loaded the ONNX pass raised
+        # NameError and every ONNX detection was silently dropped.
+        det_idx = 0
 
         # ---------- YOLO pass (run EVERY loaded model) ----------
         if self.yolo_models:
-            det_idx = 0
             for tag, model in self.yolo_models:
                 try:
                     # Higher confidence threshold = fewer false positives
@@ -234,7 +260,7 @@ class SonarDetector:
                     
                     # YOLO12 ONNX expects 640x640 RGB normalized
                     img_h, img_w = image.shape[:2]
-                    rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+                    rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)  # safe: image is BGR8
                     resized = cv2.resize(rgb, (640, 640))
                     image_np = np.asarray(resized, dtype=np.float32) / 255.0
                     image_np = np.transpose(image_np, (2, 0, 1))[None, ...]
@@ -311,7 +337,7 @@ class SonarDetector:
     #  Enhanced heuristic detector (OpenCV)                                #
     # ------------------------------------------------------------------ #
     def _heuristic_detect(self, image: np.ndarray, image_identity: str) -> list[dict[str, Any]]:
-        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if len(image.shape) == 3 else image.copy()
+        gray = cv2.cvtColor(_to_bgr8(image), cv2.COLOR_BGR2GRAY)
         h_img, w_img = gray.shape[:2]
         img_area = h_img * w_img
 

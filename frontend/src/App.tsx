@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, MapPin, Radio, ShieldAlert, SlidersHorizontal } from 'lucide-react';
+import { Download, Radio, ShieldAlert, SlidersHorizontal } from 'lucide-react';
 import { Sidebar } from './components/layout/Sidebar';
 import { AnalyzeView, type Detection } from './components/views/AnalyzeView';
 import './index.css';

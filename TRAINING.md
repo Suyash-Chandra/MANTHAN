@@ -1,6 +1,6 @@
-# Training SONARIS models
+# Training MANTHAN models
 
-SONARIS has separate models because the source annotations represent different tasks:
+MANTHAN has separate models because the source annotations represent different tasks:
 
 | Source | Task | Integration state |
 | --- | --- | --- |

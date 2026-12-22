@@ -6,5 +6,7 @@ torch
 torchvision
 ultralytics
 opencv-python-headless
+onnxruntime
+huggingface_hub
 numpy
 pandas

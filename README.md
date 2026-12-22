@@ -29,16 +29,33 @@ MANTHAN is an advanced, AI-powered underwater telemetry dashboard built to autom
 Because MANTHAN handles heavy image processing and AI execution, it is split into two connected local servers.
 
 #### 1. Start the API & AI Engine (Backend)
-Open a terminal in the `backend` directory and activate the environment:
+Run these from the **project root** (the folder containing `backend/` and `ml/`) — the app is started as `backend.main`, so it won't import correctly from inside `backend/`.
+
+**First time only** — create the environment and install dependencies:
 ```bash
 # Windows
-.\venv\Scripts\activate
+python -m venv backend\venv
+backend\venv\Scripts\activate
+pip install -r backend\requirements.txt
+
+# Mac/Linux
+python3 -m venv backend/venv
+source backend/venv/bin/activate
+pip install -r backend/requirements.txt
+```
+
+**Every time:**
+```bash
+# Windows
+backend\venv\Scripts\activate
 python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
 
 # Mac/Linux
-source venv/bin/activate
+source backend/venv/bin/activate
 uvicorn backend.main:app --host 0.0.0.0 --port 8000
 ```
+
+On first start the backend downloads the Hugging Face models (needs internet once). If no model loads, it falls back to the OpenCV heuristic detector and says so in every result.
 
 #### 2. Start the Mission Dashboard (Frontend)
 Open a new terminal in the `frontend` directory:
